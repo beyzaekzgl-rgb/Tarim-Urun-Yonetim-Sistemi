@@ -2,6 +2,7 @@
 #include <vector>
 using namespace std;
 #include <string.h>
+#include <fstream>
 
 struct Urun{
     char isim[50];
@@ -18,6 +19,37 @@ void menugoster(){
     printf("4- URUN ARA\n");
     printf("5- CIKIS\n");
 }
+void dosyayaKaydet(const vector<Urun> &liste){
+    FILE *dosya=fopen("urunler.txt","w");
+
+    if(dosya==NULL){
+        printf("dosya calışma hatası");
+        return;
+    }
+    for(int i=0;i<liste.size();i++){
+        fprintf(dosya,"%s %d %s\n",liste[i].isim,liste[i].miktar,liste[i].sehir);
+
+    }
+    fclose(dosya);
+
+
+
+}
+
+void dosyadanYukle(vector<Urun> &liste){
+    FILE *dosya=fopen("urunler.txt","r");
+    if(dosya==NULL){
+        return;
+    }
+    struct Urun gecici;
+
+    while(fscanf(dosya, "%s %d %s",gecici.isim,&gecici.miktar,gecici.sehir)!=EOF){
+        liste.push_back(gecici);
+
+    }
+    fclose(dosya);
+
+}
 void urunekle(vector<Urun> &liste){
     printf("urun ekleme fonksıyonu\n");
     struct Urun yeniurun;
@@ -33,6 +65,8 @@ void urunekle(vector<Urun> &liste){
 
     printf("urun basarıyla eklendi %s %d %s",yeniurun.isim,yeniurun.miktar,yeniurun.sehir);
     liste.push_back(yeniurun);
+
+    dosyayaKaydet(liste);
 
 }
 void urunlistele(const vector<Urun> &liste){
@@ -60,6 +94,7 @@ void urunsil(vector<Urun> &liste){
     scanf("%d",&silinecek);
 
     liste.erase(liste.begin() + (silinecek - 1));
+    dosyayaKaydet(liste);
 
 }
 void urunara(const vector<Urun> &liste){
@@ -86,10 +121,14 @@ void urunara(const vector<Urun> &liste){
 
 
 }
+
+
 int main(){
     int secim=0;
     int flag=1;
     vector<Urun> urunListesi;
+    dosyadanYukle(urunListesi);
+
 
    
 
