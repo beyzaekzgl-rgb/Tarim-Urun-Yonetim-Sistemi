@@ -17,7 +17,8 @@ void menugoster(){
     printf("2- URUN LISTELE\n");
     printf("3- URUN SIL\n");
     printf("4- URUN ARA\n");
-    printf("5- CIKIS\n");
+    printf("5- ISTATISTIK PANELI\n");
+    printf("6- CIKIS\n");
 }
 void dosyayaKaydet(const vector<Urun> &liste){
     FILE *dosya=fopen("urunler.txt","w");
@@ -48,6 +49,31 @@ void dosyadanYukle(vector<Urun> &liste){
 
     }
     fclose(dosya);
+
+}
+void istatistikGoster(const vector<Urun> &liste){
+    if(liste.size()==0){
+        return;
+    }
+
+    int toplam=0;
+    int maxmiktar=liste[0].miktar;
+    int maxindeks=0;
+    for(int i=0;i<liste.size();i++){
+        toplam+=liste[i].miktar;
+
+        if(liste[i].miktar>maxmiktar){
+            maxmiktar=liste[i].miktar;
+            maxindeks=i;
+        }
+    }
+    printf("\n======= TARIM ISTATISTIK RAPORU =======\n");
+    printf("Toplam Urun Cesidi : %lu\n", liste.size());
+    printf("Toplam Urun Miktari: %d kg/adet\n", toplam);
+    printf("Stokta En Cok Bulunan Urun: %s (%d kg/adet)\n", liste[maxindeks].isim, maxmiktar);
+    printf("=======================================\n");
+
+
 
 }
 void urunekle(vector<Urun> &liste){
@@ -121,6 +147,39 @@ void urunara(const vector<Urun> &liste){
 
 
 }
+bool giris(){
+    char dogrukullanıcı[]="admin";
+    char dogrusifre[]="123";
+
+    char girilenkullanıcı[50];
+    char girilensifre[50];
+
+    int hak=3;
+
+    while(hak>0){
+        printf("kullanıcı adı girin\n");
+        scanf("%s",girilenkullanıcı);
+        printf("sifrenizi girin\n");
+        scanf("%s",girilensifre);
+
+        if(strcmp(girilenkullanıcı,dogrukullanıcı)==0 && strcmp(girilensifre,dogrusifre)==0){
+            printf("giriş baarılı\n");
+            return true;
+        }else{
+            
+            hak--;
+            printf("hatalı giriş kalan hakkınız: %d\n",hak);
+        }
+
+
+
+    }
+    return false;
+
+
+
+
+}
 
 
 int main(){
@@ -128,6 +187,10 @@ int main(){
     int flag=1;
     vector<Urun> urunListesi;
     dosyadanYukle(urunListesi);
+
+    if(giris()==false){
+        return 0;
+    }
 
 
    
@@ -154,6 +217,9 @@ int main(){
             urunara(urunListesi);
             break;
             case 5:
+            istatistikGoster(urunListesi);
+            break;
+            case 6:
             printf("cıkıs yapılıyor...");
             flag=0;
             break;
